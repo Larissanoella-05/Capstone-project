@@ -4,6 +4,7 @@ import morgan from 'morgan';
 import { env } from './config/env.js';
 import authRoutes from './routes/auth.routes.js';
 import faultRoutes from './routes/faults.routes.js';
+import incidentRoutes from './routes/incidents.routes.js';
 import technicianRoutes from './routes/technicians.routes.js';
 import notificationRoutes from './routes/notifications.routes.js';
 import deviceRoutes from './routes/devices.routes.js';
@@ -30,6 +31,7 @@ export function createApp() {
   app.use('/api/public', publicRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/faults', faultRoutes);
+  app.use('/api/incidents', incidentRoutes);
   app.use('/api/technicians', technicianRoutes);
   app.use('/api/notifications', notificationRoutes);
   app.use('/api/devices', deviceRoutes);

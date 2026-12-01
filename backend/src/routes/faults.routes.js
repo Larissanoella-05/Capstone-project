@@ -7,8 +7,10 @@ import {
   assignSchema,
   createSchema,
   listQuerySchema,
+  matchSchema,
   statusSchema,
   updateSchema,
+  verifySchema,
 } from '../validators/fault.schemas.js';
 
 const router = Router();
@@ -71,6 +73,26 @@ router.post(
   asyncHandler(async (req, res) => {
     res.json({
       fault: await faults.assignTechnician(req.user, idParam(req), req.body.technicianId),
+    });
+  })
+);
+
+router.post(
+  '/:id/verify',
+  requireRole('COORDINATOR'),
+  validate(verifySchema),
+  asyncHandler(async (req, res) => {
+    res.json({ fault: await faults.verifyFault(req.user, idParam(req), req.body) });
+  })
+);
+
+router.post(
+  '/:id/incident-match',
+  requireRole('COORDINATOR'),
+  validate(matchSchema),
+  asyncHandler(async (req, res) => {
+    res.json({
+      fault: await faults.reviewIncidentMatch(req.user, idParam(req), req.body.decision),
     });
   })
 );

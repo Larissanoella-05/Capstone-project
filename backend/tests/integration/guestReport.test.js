@@ -286,7 +286,7 @@ describe('Reporting without an account', { concurrency: false }, () => {
   });
 
   describe('a guest who gave a written place only', () => {
-    it('can still be assigned and reach the site, with no arrival distance', async () => {
+    it('can still be assigned once verified and reach the site, with no arrival distance', async () => {
       const guest = await reportAsGuest({
         contactPhone: '079 000 0004',
         latitude: undefined,
@@ -297,6 +297,13 @@ describe('Reporting without an account', { concurrency: false }, () => {
       const row = await prisma.faultReport.findUnique({ where: { id: guest.id } });
       assert.equal(row.locationSource, 'TYPED');
       assert.equal(row.latitude, null);
+
+      // The automatic checks flag a report with no map point, so a coordinator verifies it first.
+      const verified = await call('POST', `/faults/${guest.id}/verify`, {
+        token: tokens.grace,
+        body: { decision: 'VERIFIED' },
+      });
+      assert.equal(verified.status, 200, JSON.stringify(verified.body));
 
       const key = await assignBest(guest.id);
       for (const status of ['ON_THE_WAY', 'ARRIVED']) {
