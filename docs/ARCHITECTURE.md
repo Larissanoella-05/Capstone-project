@@ -51,6 +51,9 @@ Flow: `app.js` → `routes/` → `middleware/` → `services/` → Prisma → Po
 | `POST /faults`                            | Customer                | Report a fault                               |
 | `POST /public/faults`, tracking by token  | public                  | Guest report and private tracking link       |
 | `PATCH /faults/:id`                       | Coordinator             | Change priority                              |
+| `POST /faults/:id/verify`                 | Coordinator             | Verify, ask for information, or reject       |
+| `POST /faults/:id/incident-match`         | Coordinator             | Confirm or dismiss a suggested incident      |
+| `GET /incidents`                          | Coordinator             | Open incidents, most urgent first            |
 | `POST /faults/:id/assign`                 | Coordinator             | Assign a technician                          |
 | `PATCH /faults/:id/status`                | Technician, Coordinator | Move status, resolve, cancel                 |
 | `GET /technicians`                        | Coordinator             | Technicians ranked for a fault (`?faultId=`) |
@@ -67,6 +70,18 @@ Flow: `app.js` → `routes/` → `middleware/` → `services/` → Prisma → Po
 - **Ranking** (`TechnicianRanker`): availability, then distance, then active jobs, then name.
 - **Concurrency** (`faultService.guardedUpdate`): every change is an `updateMany` conditioned on the loaded
   status and technician; a stale update matches zero rows and returns 409.
+- **Incident matching** (`IncidentMatcher`, pure): a new outage or low-voltage report is compared with open
+  incidents of the same category. If one is within 300 m of its centre and was active in the last 4 hours, it is
+  stored as `suggestedIncidentId` and a coordinator decides; otherwise the report starts its own incident. Meter
+  issues, damaged connections and "other" are household faults and are never grouped. Only confirmed reports count
+  as customers affected.
+- **Validation** (`ReportValidator`, pure): flags a report with no map point, a point outside the service area,
+  a phone location worse than 500 m, a phone with two open reports, or "Other" with no description. A flag never
+  rejects a report; it only holds dispatch until a coordinator verifies it (`dispatchBlock`, checked in
+  `assignTechnician`). Rejecting closes the report as cancelled and records who and why.
+- **Priority** (`scoreIncident`, pure): fault severity (45 for an outage, 70 for a damaged connection, 25 for low
+  voltage), plus 6 for each extra customer (up to 10), plus 2 for each half hour waited (up to 6). 70 or more is
+  Critical, 45 High, 20 Medium. It can raise a report's priority, never lower what a coordinator set.
 - **Notifications** are written in the same transaction as the change. Push and SMS go out after commit and never throw.
 
 ## Data model (`backend/prisma/schema.prisma`)
@@ -86,9 +101,12 @@ erDiagram
   FaultReport ||--o{ FaultStatusHistory : records
   FaultReport ||--o{ Notification : triggers
   Technician ||--o{ TechnicianLocation : reports
+  Incident ||--o{ FaultReport : groups
 ```
 
-`FaultReport` keeps one timestamp per stage so response intervals can be measured. Photos are data URLs of at
+`Incident` holds one underlying cause (category, centre, priority, customers affected). A `FaultReport` has
+`incidentId` (confirmed) and `suggestedIncidentId` (awaiting a decision), plus `verification`, `flags` and who
+verified it. `FaultReport` keeps one timestamp per stage so response intervals can be measured. Photos are data URLs of at
 most about 1 MB (prototype choice). Never edit an applied migration in `backend/prisma/migrations/`.
 
 ## Frontend (`frontend/src`)
@@ -103,15 +121,16 @@ most about 1 MB (prototype choice). Never edit an applied migration in `backend/
 - Expo SDK 58 with Expo Router (`app/`: `landing`, `login`, `customer/*`, `technician/*`).
 - `src/context/` holds auth, notifications and tracking; `src/lib/` the API client, push, location, photos and
   the secure token store.
-- Some web files are copied verbatim (`statusTone.js`, `reportSteps.js`, `landingCopy.js`) and kept in step by
+- Some web files are copied verbatim (`statusTone.js`, `reportSteps.js`) and kept in step by
   `frontend/src/lib/sharedWithMobile.test.js`.
 - MapLibre with OpenFreeMap tiles (no key). Foreground location is shared while a job is active.
 
 ## Languages (English and Kinyarwanda)
 
-- Screens call `t('English text')`. The English text is the key; `lib/messages.rw.js` maps it to Kinyarwanda, and a
-  text with no entry shows in English. `lib/i18n.js` and `messages.rw.js` are copied verbatim into `mobile/src/lib/`
-  (`sharedWithMobile.test.js` keeps them equal). `i18n.test.js` fails when a translated screen uses a text that has
+- Screens call `t('English text')`. The English text is the key; `shared/messages.rw.js` maps it to Kinyarwanda, and a
+  text with no entry shows in English. `shared/i18n.js`, `messages.rw.js` and `landingCopy.js` exist once, in the
+  top-level `shared/` folder, and both apps import them (Vite allows the folder in `vite.config.js`, Metro watches it in
+  `mobile/metro.config.js`). `i18n.test.js` fails when a translated screen uses a text that has
   no Kinyarwanda entry.
 - The EN | RW switch saves the choice on the device (`localStorage` on the web, SecureStore on Android).
 - When someone is signed in, `LanguageSync` saves the choice on their account (`PATCH /auth/language`,

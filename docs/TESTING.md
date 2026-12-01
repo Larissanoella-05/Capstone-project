@@ -1,11 +1,11 @@
 # Testing
 
-Five approaches, each chosen for a specific risk. Counts taken on 17 Nov 2026 (Windows 11, Node 24, PostgreSQL 18).
+Five approaches, each chosen for a specific risk. Counts taken on 1 Dec 2026 (Windows 11, Node 24, PostgreSQL 18).
 
 | Approach                    | Why                                                      | Result                                          |
 | --------------------------- | -------------------------------------------------------- | ----------------------------------------------- |
-| Unit                        | Workflow rules, ranking and validation break quietly     | 537 pass: backend 222, frontend 148, mobile 167 |
-| Integration                 | The value is the hand-off between roles via one database | 129 pass, 35 suites, about 50 s                 |
+| Unit                        | Workflow rules, ranking and validation break quietly     | 610 pass: backend 256, frontend 177, mobile 177 |
+| Integration                 | The value is the hand-off between roles via one database | 159 pass, run on 1 Dec 2026                     |
 | Load                        | Every open screen polls the API every 4 to 15 s          | Tables below                                    |
 | Code review of both apps    | Finds what tests miss                                    | 8 problems fixed, no feature broken             |
 | Manual device and usability | Maps, GPS, camera and push need a real phone             | Section 5                                       |
@@ -35,21 +35,25 @@ DATABASE_URL="$TEST_DATABASE_URL" npx prisma migrate deploy
 npm run test:integration
 ```
 
-| Area                      | Checked                                                                      | Expected                                              |
-| ------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Sign-in                   | wrong password, unknown user, bad identifier, no or tampered token           | 401 (400 for a bad identifier)                        |
-| Registration              | valid, `role` field, short password, duplicate phone or email, twice at once | created and signed in; 400; 409; nothing half-created |
-| Sign-up limit             | 11 sign-ups in an hour from one network                                      | the 11th gets 429                                     |
-| Full workflow             | report, rank, assign, on the way, arrived, working, resolved                 | every status and time stored; customer notified       |
-| Permissions               | another customer's fault, customer assigning, unassigned technician          | 403                                                   |
-| Assignment                | busy, twice, unknown, reassigned, off-duty technician                        | allowed / 409 / 404 / moves / 409                     |
-| Workflow rules            | skipping a stage, blank outcome note, changing a resolved fault              | 409 or 400                                            |
-| Double taps               | five identical updates at once; two assignments at once                      | one succeeds, the rest 409; no duplicates             |
-| Guest report and tracking | invalid phone, no place, hidden field; right, wrong, expired token           | 400; guest sees progress, the rest 404                |
-| Guest limit               | 4 reports from one phone in an hour                                          | the fourth gets 429                                   |
-| Injection and role routes | five classic injection strings in six free-text inputs; wrong role, no token | no token, no 500, text stored unchanged; 403 / 401    |
-| SMS                       | each status change, gateway down                                             | one text each; failure never fails the report         |
-| Paging and analytics      | pages, bad `page`, 300 generated faults vs plain JavaScript                  | same numbers, no gaps or overlap                      |
+| Area                      | Checked                                                                      | Expected                                                                |
+| ------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Sign-in                   | wrong password, unknown user, bad identifier, no or tampered token           | 401 (400 for a bad identifier)                                          |
+| Registration              | valid, `role` field, short password, duplicate phone or email, twice at once | created and signed in; 400; 409; nothing half-created                   |
+| Sign-up limit             | 11 sign-ups in an hour from one network                                      | the 11th gets 429                                                       |
+| Full workflow             | report, rank, assign, on the way, arrived, working, resolved                 | every status and time stored; customer notified                         |
+| Permissions               | another customer's fault, customer assigning, unassigned technician          | 403                                                                     |
+| Assignment                | busy, twice, unknown, reassigned, off-duty technician                        | allowed / 409 / 404 / moves / 409                                       |
+| Workflow rules            | skipping a stage, blank outcome note, changing a resolved fault              | 409 or 400                                                              |
+| Double taps               | five identical updates at once; two assignments at once                      | one succeeds, the rest 409; no duplicates                               |
+| Guest report and tracking | invalid phone, no place, hidden field; right, wrong, expired token           | 400; guest sees progress, the rest 404                                  |
+| Guest limit               | 4 reports from one phone in an hour                                          | the fourth gets 429                                                     |
+| Injection and role routes | five classic injection strings in six free-text inputs; wrong role, no token | no token, no 500, text stored unchanged; 403 / 401                      |
+| SMS                       | each status change, gateway down                                             | one text each; failure never fails the report                           |
+| Paging and analytics      | pages, bad `page`, 300 generated faults vs plain JavaScript                  | same numbers, no gaps or overlap                                        |
+| Incident grouping         | nearby outage; far report; other category; meter issue; coordinator decision | suggested only; separate; separate; never grouped; merged or kept apart |
+| Verification and dispatch | unflagged report; written place only; out of area; reject without note       | assignable at once; blocked until verified; flagged; 400                |
+| Reject and ask for info   | reject a false report; ask for information; verify an assigned report        | closed and recorded; assignment 409; 409                                |
+| Role limits               | customer or technician verifies or reviews a match; list incidents           | 403; customers and guests never see flags or incidents                  |
 
 **What changed:** simultaneous "On the way" taps all succeeded and made duplicate history, and two coordinators
 could assign one fault. Optimistic concurrency (`guardedUpdate`) fixed both; with the fix removed the tests failed

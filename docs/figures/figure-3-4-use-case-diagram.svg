@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="790" viewBox="0 0 1100 790" font-family="Times New Roman, serif">
+<defs><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#000" stroke-width="1.4"/></marker></defs>
+<rect width="1100" height="790" fill="#fff"/>
+<rect x="205" y="30" width="690" height="735" fill="none" stroke="#000" stroke-width="2"/>
+<text x="550" y="54" text-anchor="middle" font-size="15" font-weight="bold">Umuriro Response</text>
+<ellipse cx="322" cy="110" rx="108" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="322" y="107" text-anchor="middle" font-size="12.5">Report a fault</text>
+<text x="322" y="121" text-anchor="middle" font-size="12.5">without an account</text>
+<ellipse cx="322" cy="185" rx="108" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="322" y="182" text-anchor="middle" font-size="12.5">Track a report by</text>
+<text x="322" y="196" text-anchor="middle" font-size="12.5">private link</text>
+<ellipse cx="322" cy="285" rx="108" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="322" y="289" text-anchor="middle" font-size="12.5">Register and sign in</text>
+<ellipse cx="322" cy="355" rx="108" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="322" y="359" text-anchor="middle" font-size="12.5">Report a fault</text>
+<ellipse cx="322" cy="425" rx="108" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="322" y="422" text-anchor="middle" font-size="12.5">Track fault status</text>
+<text x="322" y="436" text-anchor="middle" font-size="12.5">on a timeline and map</text>
+<ellipse cx="322" cy="495" rx="108" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="322" y="499" text-anchor="middle" font-size="12.5">Read notifications</text>
+<ellipse cx="520" cy="232" rx="78" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="520" y="236" text-anchor="middle" font-size="12.5">Validate report</text>
+<ellipse cx="788" cy="100" rx="100" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="788" y="97" text-anchor="middle" font-size="12.5">View open faults</text>
+<text x="788" y="111" text-anchor="middle" font-size="12.5">on a list and map</text>
+<ellipse cx="788" cy="175" rx="100" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="788" y="172" text-anchor="middle" font-size="12.5">Review suggested</text>
+<text x="788" y="186" text-anchor="middle" font-size="12.5">incident</text>
+<ellipse cx="788" cy="245" rx="100" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="788" y="242" text-anchor="middle" font-size="12.5">Verify or reject</text>
+<text x="788" y="256" text-anchor="middle" font-size="12.5">a report</text>
+<ellipse cx="788" cy="320" rx="100" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="788" y="324" text-anchor="middle" font-size="12.5">Assign a technician</text>
+<ellipse cx="520" cy="320" rx="78" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="520" y="324" text-anchor="middle" font-size="12.5">Rank technicians</text>
+<ellipse cx="788" cy="390" rx="100" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="788" y="387" text-anchor="middle" font-size="12.5">Change priority or</text>
+<text x="788" y="401" text-anchor="middle" font-size="12.5">cancel a report</text>
+<ellipse cx="788" cy="460" rx="100" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="788" y="464" text-anchor="middle" font-size="12.5">View response analytics</text>
+<ellipse cx="788" cy="555" rx="100" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="788" y="559" text-anchor="middle" font-size="12.5">View assigned jobs</text>
+<ellipse cx="788" cy="620" rx="100" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="788" y="624" text-anchor="middle" font-size="12.5">Update job status</text>
+<ellipse cx="788" cy="685" rx="100" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="788" y="689" text-anchor="middle" font-size="12.5">Resolve a job</text>
+<ellipse cx="520" cy="685" rx="78" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="520" y="689" text-anchor="middle" font-size="12.5">Record outcome note</text>
+<ellipse cx="788" cy="740" rx="100" ry="27" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="788" y="744" text-anchor="middle" font-size="12.5">Share location</text>
+<circle cx="90" cy="150" r="11" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<line x1="90" y1="161" x2="90" y2="196" stroke="#000" stroke-width="1.5"/>
+<line x1="72" y1="174" x2="108" y2="174" stroke="#000" stroke-width="1.5"/>
+<line x1="90" y1="196" x2="75" y2="222" stroke="#000" stroke-width="1.5"/>
+<line x1="90" y1="196" x2="105" y2="222" stroke="#000" stroke-width="1.5"/>
+<text x="90" y="240" text-anchor="middle" font-size="13" font-weight="bold">Guest</text>
+<circle cx="90" cy="400" r="11" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<line x1="90" y1="411" x2="90" y2="446" stroke="#000" stroke-width="1.5"/>
+<line x1="72" y1="424" x2="108" y2="424" stroke="#000" stroke-width="1.5"/>
+<line x1="90" y1="446" x2="75" y2="472" stroke="#000" stroke-width="1.5"/>
+<line x1="90" y1="446" x2="105" y2="472" stroke="#000" stroke-width="1.5"/>
+<text x="90" y="490" text-anchor="middle" font-size="13" font-weight="bold">Customer</text>
+<circle cx="1010" cy="250" r="11" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<line x1="1010" y1="261" x2="1010" y2="296" stroke="#000" stroke-width="1.5"/>
+<line x1="992" y1="274" x2="1028" y2="274" stroke="#000" stroke-width="1.5"/>
+<line x1="1010" y1="296" x2="995" y2="322" stroke="#000" stroke-width="1.5"/>
+<line x1="1010" y1="296" x2="1025" y2="322" stroke="#000" stroke-width="1.5"/>
+<text x="1010" y="340" text-anchor="middle" font-size="13" font-weight="bold">Service</text>
+<text x="1010" y="355" text-anchor="middle" font-size="13" font-weight="bold">coordinator</text>
+<circle cx="1010" cy="590" r="11" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<line x1="1010" y1="601" x2="1010" y2="636" stroke="#000" stroke-width="1.5"/>
+<line x1="992" y1="614" x2="1028" y2="614" stroke="#000" stroke-width="1.5"/>
+<line x1="1010" y1="636" x2="995" y2="662" stroke="#000" stroke-width="1.5"/>
+<line x1="1010" y1="636" x2="1025" y2="662" stroke="#000" stroke-width="1.5"/>
+<text x="1010" y="680" text-anchor="middle" font-size="13" font-weight="bold">Technician</text>
+<line x1="102" y1="174" x2="214" y2="110" stroke="#000" stroke-width="1.2"/>
+<line x1="102" y1="174" x2="214" y2="185" stroke="#000" stroke-width="1.2"/>
+<line x1="102" y1="424" x2="214" y2="285" stroke="#000" stroke-width="1.2"/>
+<line x1="102" y1="424" x2="214" y2="355" stroke="#000" stroke-width="1.2"/>
+<line x1="102" y1="424" x2="214" y2="425" stroke="#000" stroke-width="1.2"/>
+<line x1="102" y1="424" x2="214" y2="495" stroke="#000" stroke-width="1.2"/>
+<line x1="998" y1="274" x2="888" y2="100" stroke="#000" stroke-width="1.2"/>
+<line x1="998" y1="274" x2="888" y2="175" stroke="#000" stroke-width="1.2"/>
+<line x1="998" y1="274" x2="888" y2="245" stroke="#000" stroke-width="1.2"/>
+<line x1="998" y1="274" x2="888" y2="320" stroke="#000" stroke-width="1.2"/>
+<line x1="998" y1="274" x2="888" y2="390" stroke="#000" stroke-width="1.2"/>
+<line x1="998" y1="274" x2="888" y2="460" stroke="#000" stroke-width="1.2"/>
+<line x1="998" y1="614" x2="888" y2="555" stroke="#000" stroke-width="1.2"/>
+<line x1="998" y1="614" x2="888" y2="620" stroke="#000" stroke-width="1.2"/>
+<line x1="998" y1="614" x2="888" y2="685" stroke="#000" stroke-width="1.2"/>
+<line x1="998" y1="614" x2="888" y2="740" stroke="#000" stroke-width="1.2"/>
+<path d="M420,122 L462,218" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="441.0" y="165.0" text-anchor="middle" font-size="11.5" font-style="italic">&#171;include&#187;</text>
+<path d="M420,343 L462,246" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="441.0" y="289.5" text-anchor="middle" font-size="11.5" font-style="italic">&#171;include&#187;</text>
+<path d="M688,320 L598,320" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="643.0" y="315.0" text-anchor="middle" font-size="11.5" font-style="italic">&#171;include&#187;</text>
+<path d="M688,685 L598,685" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="643.0" y="680.0" text-anchor="middle" font-size="11.5" font-style="italic">&#171;include&#187;</text>
+<path d="M718,155 L718,120" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="718.0" y="132.5" text-anchor="middle" font-size="11.5" font-style="italic">&#171;extend&#187;</text>
+<path d="M708,223 Q632.5,168.5 693,114" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="645.5" y="168.5" text-anchor="end" font-size="11.5" font-style="italic">&#171;extend&#187;</text>
+<text x="550" y="782" text-anchor="middle" font-size="11" fill="#000">Actors stand outside the system boundary. Solid lines are associations.</text>
+</svg>
