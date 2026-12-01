@@ -1,5 +1,5 @@
 // Labels and formatting shared by every screen, so the three roles always use the same words.
-import { plain } from './i18n.js';
+import { plain } from '../../../shared/i18n.js';
 
 export const STAGES = ['REPORTED', 'ASSIGNED', 'ON_THE_WAY', 'ARRIVED', 'WORKING', 'RESOLVED'];
 export const OPEN_STATUSES = ['REPORTED', 'ASSIGNED', 'ON_THE_WAY', 'ARRIVED', 'WORKING'];

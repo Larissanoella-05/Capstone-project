@@ -4,5 +4,6 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: { port: 5173 },
+  // The translations are in ../shared, outside this folder.
+  server: { port: 5173, fs: { allow: ['..'] } },
 });

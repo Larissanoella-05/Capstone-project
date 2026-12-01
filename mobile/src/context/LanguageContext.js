@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { LANGUAGE_KEY, parseLanguage, translate, translateDeep } from '../lib/i18n.js';
+import { LANGUAGE_KEY, parseLanguage, translate, translateDeep } from '../../../shared/i18n.js';
 
 const LanguageContext = createContext({
   language: 'en',

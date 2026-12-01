@@ -14,7 +14,6 @@ describe('lib files shared with the mobile app', () => {
     'format.js',
     'statusTone.js',
     'reportSteps.js',
-    'landingCopy.js',
     'guestReport.js',
     'registration.js',
   ]) {

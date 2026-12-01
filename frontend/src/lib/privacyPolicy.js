@@ -1,5 +1,5 @@
 // Copy for the public /privacy page. Kept out of the component so a test can scan it.
-import { HOTLINE } from './landingCopy.js';
+import { HOTLINE } from '../../../shared/landingCopy.js';
 
 export const POLICY = {
   title: 'Privacy policy',

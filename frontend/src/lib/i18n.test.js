@@ -8,13 +8,13 @@ import {
   languageToSync,
   parseLanguage,
   translate,
-} from './i18n.js';
-import { RW } from './messages.rw.js';
+} from '../../../shared/i18n.js';
+import { RW } from '../../../shared/messages.rw.js';
 import * as format from './format.js';
 import { nextStepFor } from './progress.js';
 import * as landing from './landingContent.js';
-import * as landingCopy from './landingCopy.js';
-import { textsIn } from './i18n.js';
+import * as landingCopy from '../../../shared/landingCopy.js';
+import { textsIn } from '../../../shared/i18n.js';
 import { STEP_NAMES } from './reportSteps.js';
 
 const read = (relative) => readFileSync(new URL(relative, import.meta.url), 'utf8');
@@ -31,6 +31,10 @@ const WEB_SCREENS = [
   'components/TrackingView.jsx',
   'pages/Login.jsx',
   'pages/public/GuestReport.jsx',
+  'hooks/useGuestReport.js',
+  'components/report/LocationCard.jsx',
+  'components/report/PhotoPicker.jsx',
+  'components/report/SavedReports.jsx',
   'pages/public/GuestSubmitted.jsx',
   'pages/public/GuestTracking.jsx',
   'pages/Register.jsx',
@@ -65,6 +69,14 @@ const MOBILE_SCREENS = [
   'src/components/Shell.js',
   'src/components/States.js',
   'src/components/TrackingView.js',
+  'src/components/report/CategoryPicker.js',
+  'src/components/report/DangerNotice.js',
+  'src/components/report/FormLabel.js',
+  'src/components/report/LocationPanel.js',
+  'src/components/report/PhotoField.js',
+  'src/components/report/SavedReports.js',
+  'src/hooks/useGuestReportForm.js',
+  'src/hooks/usePhotoPicker.js',
   'app/login.js',
   'app/guest/report.js',
   'app/guest/sent/[token].js',

@@ -1,6 +1,6 @@
 import LanguageSwitch from '../src/components/LanguageSwitch.js';
 import { useT } from '../src/context/LanguageContext.js';
-import { translateErrors } from '../src/lib/i18n.js';
+import { translateErrors } from '../../shared/i18n.js';
 import { Feather } from '@expo/vector-icons';
 import { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';

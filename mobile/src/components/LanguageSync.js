@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext.js';
 import { useLanguage } from '../context/LanguageContext.js';
 import { api } from '../lib/api.js';
-import { languageToSync } from '../lib/i18n.js';
+import { languageToSync } from '../../../shared/i18n.js';
 
 /** Saves the language chosen on this phone on the signed-in account, so notifications arrive in it. */
 export default function LanguageSync() {

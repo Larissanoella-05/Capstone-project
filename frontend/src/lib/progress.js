@@ -1,4 +1,4 @@
-import { plain } from './i18n.js';
+import { plain } from '../../../shared/i18n.js';
 
 /** One plain sentence about what happens after each status, for the customer. */
 const NEXT_STEP = {

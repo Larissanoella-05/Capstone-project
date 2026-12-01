@@ -4,7 +4,7 @@ import { LocateFixed, MapPin } from 'lucide-react';
 import { Link, Navigate } from 'react-router-dom';
 import { HOME_BY_ROLE, useAuth } from '../context/AuthContext.jsx';
 import { errorSummary } from '../lib/formErrors.js';
-import { translateErrors } from '../lib/i18n.js';
+import { translateErrors } from '../../../shared/i18n.js';
 import { accuracyText, locationErrorMessage, pointFromPosition } from '../lib/guestReport.js';
 import { buildRegisterPayload, validateRegisterForm } from '../lib/registration.js';
 import { Card } from '../components/Card.jsx';
