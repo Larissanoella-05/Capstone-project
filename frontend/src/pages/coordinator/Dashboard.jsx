@@ -5,7 +5,8 @@ import { fmtDate } from '../../lib/format.js';
 import { MapLegend } from '../../components/Bits.jsx';
 import { CoordinatorHeading } from '../../components/CoordinatorShell.jsx';
 import MapView, { faultMarker } from '../../components/MapView.jsx';
-import { PriorityPill, StatusPill } from '../../components/Pills.jsx';
+import { PriorityPill, StatusPill, StatusTag } from '../../components/Pills.jsx';
+import { reviewLabel } from '../../lib/review.js';
 import { EmptyState, ErrorState, Loading } from '../../components/States.jsx';
 
 function Tile({ label, value, note, unit, highlight = false }) {
@@ -177,6 +178,7 @@ export default function CoordinatorDashboard() {
                           </td>
                           <td className="px-3 py-3">
                             <StatusPill status={fault.status} audience="coordinator" />
+                            {reviewLabel(fault) && <StatusTag>{reviewLabel(fault)}</StatusTag>}
                           </td>
                           <td className="px-3 py-3">{fault.technician?.name ?? '—'}</td>
                         </tr>
