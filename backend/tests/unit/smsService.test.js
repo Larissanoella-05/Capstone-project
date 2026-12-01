@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import {
-  AfricasTalkingSmsProvider,
   LogSmsProvider,
   SMS_NOTIFICATION_TYPES,
   SmsGateProvider,
@@ -196,20 +195,13 @@ describe('SMS providers', () => {
     assert.ok(lines.some((line) => line.includes('+250788000001') && line.includes('Hello')));
   });
 
-  it('the Africa’s Talking stub refuses to send until it is implemented', async () => {
-    await assert.rejects(
-      new AfricasTalkingSmsProvider().send({ to: '+250788000001', text: 'Hello' }),
-      /not implemented/i
-    );
-  });
-
   it('createSmsProvider picks a provider by name', () => {
     assert.ok(createSmsProvider('log') instanceof LogSmsProvider);
-    assert.ok(createSmsProvider('africastalking') instanceof AfricasTalkingSmsProvider);
   });
 
   it('createSmsProvider rejects an unknown name', () => {
     assert.throws(() => createSmsProvider('carrier-pigeon'), /SMS_PROVIDER/);
+    assert.throws(() => createSmsProvider('africastalking'), /SMS_PROVIDER/);
   });
 });
 
