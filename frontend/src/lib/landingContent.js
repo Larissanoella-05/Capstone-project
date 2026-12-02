@@ -7,7 +7,7 @@ import {
   HERO,
   HOTLINE,
   ROLES_COPY,
-} from './landingCopy.js';
+} from '../../../shared/landingCopy.js';
 
 export { HERO, HOTLINE };
 

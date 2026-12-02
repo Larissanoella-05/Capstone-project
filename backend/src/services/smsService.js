@@ -20,14 +20,6 @@ export class LogSmsProvider extends SmsProvider {
   }
 }
 
-/** Placeholder for Africa's Talking; it needs an account, so it is not wired up yet. */
-export class AfricasTalkingSmsProvider extends SmsProvider {
-  /** @param {{ to: string, text: string }} _message */
-  async send(_message) {
-    throw new Error("The Africa's Talking provider is not implemented yet.");
-  }
-}
-
 const GATEWAY_TIMEOUT_MS = 10_000;
 
 /**
@@ -61,7 +53,6 @@ export class SmsGateProvider extends SmsProvider {
 
 const PROVIDERS = {
   log: LogSmsProvider,
-  africastalking: AfricasTalkingSmsProvider,
   smsgate: SmsGateProvider,
 };
 

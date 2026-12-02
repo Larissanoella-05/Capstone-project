@@ -35,6 +35,12 @@ export function serializeFault(fault) {
     photo: fault.photo ?? null,
     priority: fault.priority,
     status: fault.status,
+    verification: fault.verification,
+    verificationNote: fault.verificationNote ?? null,
+    verifiedAt: fault.verifiedAt ?? null,
+    flags: fault.flags ?? [],
+    incident: fault.incident ?? null,
+    suggestedIncident: fault.suggestedIncident ?? null,
     isGuest,
     accuracyM: fault.accuracyM ?? null,
     locationSource: fault.locationSource ?? null,
@@ -103,6 +109,12 @@ export function serializePublicFault(fault) {
   const full = serializeFault(fault);
   return {
     ...full,
+    verification: undefined,
+    verificationNote: undefined,
+    verifiedAt: undefined,
+    flags: undefined,
+    incident: undefined,
+    suggestedIncident: undefined,
     contactPhone: null,
     customer: null,
     serviceLocation: full.serviceLocation && {

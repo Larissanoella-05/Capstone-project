@@ -14,6 +14,8 @@ import { sendPushForNotifications } from './pushService.js';
 import { isSmsSimulated, sendGuestSms, sendSmsForNotifications } from './smsService.js';
 import { env } from '../config/env.js';
 import { guestSmsMessage } from '../domain/guestSms.js';
+import { dispatchBlock } from '../domain/ReportValidator.js';
+import { incidentSummary, placeReport, refreshIncident, reviewMatch } from './incidentService.js';
 
 const STALE_UPDATE_MESSAGE =
   'This fault was just updated by someone else. Refresh to see the latest status.';
@@ -30,6 +32,8 @@ const faultInclude = /** @satisfies {import('@prisma/client').Prisma.FaultReport
     include: { user: { select: { id: true, name: true, phone: true, language: true } } },
   },
   serviceLocation: true,
+  incident: { select: incidentSummary },
+  suggestedIncident: { select: incidentSummary },
   technician: {
     include: {
       user: { select: { id: true, name: true, phone: true } },
@@ -41,6 +45,21 @@ const faultInclude = /** @satisfies {import('@prisma/client').Prisma.FaultReport
     include: { changedBy: { select: { name: true, role: true } } },
   },
 });
+
+/** The review fields are for coordinators: the flags and notes are internal, so nobody else sees them. */
+function forViewer(user, fault) {
+  if (user.role === 'COORDINATOR') return fault;
+  const {
+    flags: _flags,
+    verification: _verification,
+    verificationNote: _note,
+    verifiedAt: _verifiedAt,
+    incident: _incident,
+    suggestedIncident: _suggested,
+    ...visible
+  } = fault;
+  return visible;
+}
 
 /** The faults the user may see, newest first; paged only when the query asks for it. */
 export async function listFaults(user, query = {}) {
@@ -57,14 +76,20 @@ export async function listFaults(user, query = {}) {
 
   if (!paging.paged) {
     const faults = await prisma.faultReport.findMany(find);
-    return { faults: faults.map(serializeFault), ...pageMeta(faults.length, paging) };
+    return {
+      faults: faults.map((fault) => forViewer(user, serializeFault(fault))),
+      ...pageMeta(faults.length, paging),
+    };
   }
 
   const [faults, total] = await prisma.$transaction([
     prisma.faultReport.findMany({ ...find, skip: paging.skip, take: paging.take }),
     prisma.faultReport.count({ where }),
   ]);
-  return { faults: faults.map(serializeFault), ...pageMeta(total, paging) };
+  return {
+    faults: faults.map((fault) => forViewer(user, serializeFault(fault))),
+    ...pageMeta(total, paging),
+  };
 }
 
 /** Loads one fault and checks the signed-in user may see it. */
@@ -82,7 +107,7 @@ async function loadFault(user, id, client = prisma) {
 }
 
 export async function getFault(user, id) {
-  return serializeFault(await loadFault(user, id));
+  return forViewer(user, serializeFault(await loadFault(user, id)));
 }
 
 export async function createFault(user, body) {
@@ -117,6 +142,7 @@ export async function createFault(user, body) {
     });
     const reference = `FR-${1000 + created.id}`;
     await tx.faultReport.update({ where: { id: created.id }, data: { reference } });
+    await placeReport(tx, { ...created, serviceLocation: location }, { isGuest: false });
 
     await tx.faultStatusHistory.create({
       data: {
@@ -184,6 +210,7 @@ export async function createGuestFault(body) {
     });
     const reference = `FR-${1000 + fault.id}`;
     await tx.faultReport.update({ where: { id: fault.id }, data: { reference } });
+    await placeReport(tx, fault, { isGuest: true });
     await tx.faultStatusHistory.create({
       data: { faultId: fault.id, status: 'REPORTED', note: 'Fault reported without an account' },
     });
@@ -217,6 +244,8 @@ export async function getFaultByToken(token) {
 export async function assignTechnician(user, id, technicianId) {
   const fault = await loadFault(user, id);
   faultStatusMachine.assertAssignable(fault.status);
+  const blocked = dispatchBlock(fault);
+  if (blocked) throw conflict(blocked);
 
   const technician = await prisma.technician.findUnique({
     where: { id: technicianId },
@@ -313,6 +342,10 @@ export async function changeStatus(user, id, body) {
     await tx.faultStatusHistory.create({
       data: { faultId: id, status: next, changedById: user.id, note: body.note || null },
     });
+    // A closed report no longer counts toward its incident, which closes when none is left.
+    if (fault.incidentId && (next === 'RESOLVED' || next === 'CANCELLED')) {
+      await refreshIncident(tx, fault.incidentId);
+    }
 
     // Keep the technician's recorded position in step with the status.
     if (next === 'ON_THE_WAY') {
@@ -351,6 +384,72 @@ export async function changeStatus(user, id, body) {
 
   sendPushForNotifications(notices);
   if (message) textGuest(fault, message.type, fault.technician?.user.name);
+  return getFault(user, id);
+}
+
+const VERIFICATION_NOTE = {
+  VERIFIED: 'Report verified by a coordinator',
+  NEEDS_INFO: 'More information requested by a coordinator',
+  REJECTED: 'Report rejected by a coordinator',
+};
+
+/**
+ * A coordinator's decision on a report before a technician is sent. Rejecting closes the report (as cancelled)
+ * and tells the reporter; asking for information keeps it open but blocks dispatch until it is verified.
+ * @param {{ id: number, role: string }} user
+ * @param {number} id
+ * @param {{ decision: 'VERIFIED' | 'NEEDS_INFO' | 'REJECTED', note?: string }} body
+ */
+export async function verifyFault(user, id, body) {
+  const fault = await loadFault(user, id);
+  if (fault.status !== 'REPORTED') {
+    throw conflict('Only a report that has not been assigned yet can be verified.');
+  }
+  const rejected = body.decision === 'REJECTED';
+  const now = new Date();
+  const message = rejected
+    ? customerMessageFor('CANCELLED', {
+        reference: fault.reference,
+        language: fault.customer?.user.language,
+      })
+    : null;
+
+  const notices = await prisma.$transaction(async (tx) => {
+    await guardedUpdate(
+      tx,
+      id,
+      { status: 'REPORTED' },
+      {
+        verification: body.decision,
+        verificationNote: body.note ?? null,
+        verifiedAt: now,
+        verifiedById: user.id,
+        ...(rejected ? { status: 'CANCELLED', cancelledAt: now } : {}),
+      }
+    );
+    await tx.faultStatusHistory.create({
+      data: {
+        faultId: id,
+        status: rejected ? 'CANCELLED' : 'REPORTED',
+        changedById: user.id,
+        note: `${VERIFICATION_NOTE[body.decision]}${body.note ? `: ${body.note}` : ''}`,
+      },
+    });
+    if (fault.incidentId) await refreshIncident(tx, fault.incidentId);
+    return message && fault.customer
+      ? [await notify(tx, { userId: fault.customer.userId, faultId: id, ...message })]
+      : [];
+  });
+
+  sendPushForNotifications(notices);
+  if (message) textGuest(fault, message.type, undefined);
+  return getFault(user, id);
+}
+
+/** Confirms or dismisses the suggestion that this report shares an incident with nearby reports. */
+export async function reviewIncidentMatch(user, id, decision) {
+  await loadFault(user, id);
+  await reviewMatch(user, id, decision);
   return getFault(user, id);
 }
 

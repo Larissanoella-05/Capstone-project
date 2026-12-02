@@ -22,6 +22,8 @@ import MapView, { faultMapParts } from '../../components/MapView.jsx';
 import { PriorityPill, StatusPill } from '../../components/Pills.jsx';
 import { accuracyText, reporterName, reporterPhone } from '../../lib/guestReport.js';
 import { Async, FormError } from '../../components/States.jsx';
+import ReviewPanel from '../../components/ReviewPanel.jsx';
+import { dispatchBlock } from '../../lib/review.js';
 
 export default function FaultDetails() {
   const { id } = useParams();
@@ -52,6 +54,7 @@ export default function FaultDetails() {
         const { markers, lines } = faultMapParts(fault);
         const location = fault.serviceLocation;
         const canAssign = ['REPORTED', 'ASSIGNED'].includes(fault.status);
+        const blocked = dispatchBlock(fault);
         return (
           <>
             <Link
@@ -64,7 +67,7 @@ export default function FaultDetails() {
 
             <div className="flex flex-wrap items-end justify-between gap-4 pb-1">
               <div>
-                <div className="eyebrow text-muted">Fault #{fault.reference} · Test report</div>
+                <div className="eyebrow text-muted">Fault #{fault.reference}</div>
                 <h1 className="display mt-1.5 text-[clamp(1.5rem,3.5vw,1.75rem)]">
                   {CATEGORY_LABEL[fault.category]}
                 </h1>
@@ -74,14 +77,19 @@ export default function FaultDetails() {
                 </div>
               </div>
               <div className="flex flex-wrap gap-3">
-                {canAssign && (
-                  <Link
-                    to={`/coordinator/faults/${fault.id}/assign`}
-                    className="btn btn-volt btn-lg"
-                  >
-                    {fault.technician ? 'Reassign technician' : 'Assign technician'}
-                  </Link>
-                )}
+                {canAssign &&
+                  (blocked ? (
+                    <button type="button" className="btn btn-volt btn-lg" disabled title={blocked}>
+                      Assign technician
+                    </button>
+                  ) : (
+                    <Link
+                      to={`/coordinator/faults/${fault.id}/assign`}
+                      className="btn btn-volt btn-lg"
+                    >
+                      {fault.technician ? 'Reassign technician' : 'Assign technician'}
+                    </Link>
+                  ))}
                 {isOpen(fault) && (
                   <Link
                     to={`/coordinator/monitoring?fault=${fault.id}`}
@@ -150,6 +158,8 @@ export default function FaultDetails() {
               </div>
 
               <div className="flex flex-col gap-8">
+                <ReviewPanel fault={fault} onChanged={state.reload} />
+
                 <section className="panel">
                   <h2 className="panel-head m-0">Report</h2>
                   <div className="px-4 py-1">

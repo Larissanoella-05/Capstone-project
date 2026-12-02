@@ -1,5 +1,5 @@
 import { useLanguage } from '../context/LanguageContext.jsx';
-import { LANGUAGES } from '../lib/i18n.js';
+import { LANGUAGES } from '../../../shared/i18n.js';
 
 /** EN | RW toggle. `dark` is for the landing page's dark header. */
 export default function LanguageSwitch({ dark = false }) {

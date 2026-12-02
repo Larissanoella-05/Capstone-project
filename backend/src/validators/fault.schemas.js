@@ -138,6 +138,24 @@ export const listQuerySchema = z.object({
   pageSize: countParam('Page size', 100),
 });
 
+export const verifySchema = z
+  .object({
+    decision: z.enum(['VERIFIED', 'NEEDS_INFO', 'REJECTED'], {
+      errorMap: () => ({ message: 'Choose verify, ask for information, or reject.' }),
+    }),
+    note: optionalText(500),
+  })
+  .refine((value) => value.decision === 'VERIFIED' || value.note, {
+    message: 'Add a short note saying why.',
+    path: ['note'],
+  });
+
+export const matchSchema = z.object({
+  decision: z.enum(['CONFIRM', 'DISMISS'], {
+    errorMap: () => ({ message: 'Choose to group the reports or keep them separate.' }),
+  }),
+});
+
 export const assignSchema = z.object({
   technicianId: z.coerce
     .number({ invalid_type_error: 'Choose a technician.' })

@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLanguage } from '../context/LanguageContext.js';
-import { LANGUAGES } from '../lib/i18n.js';
+import { LANGUAGES } from '../../../shared/i18n.js';
 import { colors, fonts, radius } from '../theme.js';
 
 /** EN | RW toggle. `onDark` is for the landing page's dark header. */

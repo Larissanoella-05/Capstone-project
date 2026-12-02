@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { POLICY } from './privacyPolicy.js';
-import { HOTLINE } from './landingCopy.js';
+import { HOTLINE } from '../../../shared/landingCopy.js';
 
 const text = POLICY.sections.flatMap((s) => [s.heading, ...s.paragraphs]);
 

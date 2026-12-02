@@ -2,6 +2,8 @@
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import { PrismaClient } from '@prisma/client';
+import { newTrackingToken } from '../src/domain/trackingLink.js';
+import { scoreIncident } from '../src/domain/incidentPriority.js';
 
 const prisma = new PrismaClient();
 const DEMO_PASSWORD = 'demo1234';
@@ -285,7 +287,7 @@ const openFaults = [
 async function main() {
   console.log('Clearing existing data…');
   await prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE "DeviceToken", "Notification", "TechnicianLocation", "FaultStatusHistory", "FaultReport", "ServiceLocation", "ServiceCoordinator", "Technician", "Customer", "User" RESTART IDENTITY CASCADE'
+    'TRUNCATE TABLE "DeviceToken", "Notification", "TechnicianLocation", "FaultStatusHistory", "FaultReport", "Incident", "ServiceLocation", "ServiceCoordinator", "Technician", "Customer", "User" RESTART IDENTITY CASCADE'
   );
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
@@ -518,6 +520,80 @@ async function main() {
       });
     }
   }
+
+  console.log('Creating an outage incident for the demo…');
+  // Three confirmed guest reports of one outage (a shared transformer), one report waiting for a coordinator to
+  // confirm it belongs there, and one report with only a written place that needs verifying. All are far from the
+  // customers above, so the integration tests are unaffected.
+  const CLUSTER = { latitude: -1.93, longitude: 30.145 };
+  const guestReport = (n, minutes, extra) => ({
+    reference: `TMP-seed-${n}`,
+    category: 'POWER_OUTAGE',
+    description: 'Power went off in the whole street.',
+    contactPhone: `+25078800010${n}`,
+    priority: 'HIGH',
+    status: 'REPORTED',
+    trackingToken: newTrackingToken(),
+    cell: 'Kibenga',
+    reportedAt: minutesAgo(minutes),
+    ...extra,
+  });
+  const gps = (latitude, longitude) => ({
+    latitude,
+    longitude,
+    accuracyM: 20,
+    locationSource: 'GPS',
+  });
+
+  const incident = await prisma.incident.create({
+    data: {
+      reference: 'TMP-seed',
+      category: 'POWER_OUTAGE',
+      ...CLUSTER,
+      reportCount: 3,
+      priority: 'HIGH',
+    },
+  });
+  const seedGuest = async (n, minutes, extra, note) => {
+    const created = await prisma.faultReport.create({ data: guestReport(n, minutes, extra) });
+    await prisma.faultReport.update({
+      where: { id: created.id },
+      data: { reference: `FR-${1000 + created.id}` },
+    });
+    await prisma.faultStatusHistory.create({
+      data: { faultId: created.id, status: 'REPORTED', createdAt: created.reportedAt, note },
+    });
+    return created;
+  };
+  const noAccount = 'Fault reported without an account';
+  await seedGuest(1, 35, { ...gps(-1.93, 30.145), incidentId: incident.id }, noAccount);
+  await seedGuest(2, 28, { ...gps(-1.9306, 30.1455), incidentId: incident.id }, noAccount);
+  await seedGuest(3, 20, { ...gps(-1.9295, 30.1446), incidentId: incident.id }, noAccount);
+  await seedGuest(4, 6, { ...gps(-1.9303, 30.1461), suggestedIncidentId: incident.id }, noAccount);
+  await seedGuest(
+    5,
+    9,
+    {
+      flags: ['NO_POINT'],
+      locationSource: 'TYPED',
+      placeText: 'Near Ndera market, Kibenga cell',
+      description: null,
+    },
+    noAccount
+  );
+  const { score, priority } = scoreIncident({
+    category: 'POWER_OUTAGE',
+    reportCount: 3,
+    waitingMinutes: 35,
+  });
+  await prisma.incident.update({
+    where: { id: incident.id },
+    data: { reference: `INC-${1000 + incident.id}`, priority, priorityScore: score },
+  });
+  await prisma.faultReport.updateMany({
+    where: { incidentId: incident.id },
+    data: { priority },
+  });
 
   console.log('Placing technicians on the map…');
   for (const t of Object.values(technicianByKey)) {

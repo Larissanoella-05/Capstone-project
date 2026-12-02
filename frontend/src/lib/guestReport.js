@@ -1,6 +1,6 @@
 // Rules and helpers for reporting a fault without an account.
 
-import { plain } from './i18n.js';
+import { plain } from '../../../shared/i18n.js';
 
 const MAX_DESCRIPTION = 1000;
 const MAX_PLACE = 300;

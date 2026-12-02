@@ -5,7 +5,7 @@ import { useNavigate, useOutletContext } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { api } from '../../lib/api.js';
-import { translateErrors } from '../../lib/i18n.js';
+import { translateErrors } from '../../../../shared/i18n.js';
 import { CATEGORY_LABEL, CATEGORIES, locationLine } from '../../lib/format.js';
 import { errorSummary } from '../../lib/formErrors.js';
 import { photoProblem, photoToDataUrl } from '../../lib/photo.js';

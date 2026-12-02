@@ -13,7 +13,14 @@ import Backdrop from './Backdrop.js';
 import { Brand } from './Brand.js';
 import LanguageSwitch from './LanguageSwitch.js';
 
-import { FAQ, FOOTER_COPY, HERO, HOTLINE, ROLES_COPY, STEP_CARDS } from '../lib/landingCopy.js';
+import {
+  FAQ,
+  FOOTER_COPY,
+  HERO,
+  HOTLINE,
+  ROLES_COPY,
+  STEP_CARDS,
+} from '../../../shared/landingCopy.js';
 import { openLink } from '../lib/links.js';
 import { colors, fonts, radius, shadow } from '../theme.js';
 
